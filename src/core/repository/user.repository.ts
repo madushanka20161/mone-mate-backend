@@ -183,15 +183,16 @@ export class UserRepository {
   convertToCoreUser(user: UserDocument | null): UserInterface | null {
     if (!user) return null;
 
+    const userData = user['_doc'] || user;
     const coreUser = new User();
 
-    Object.keys(user['_doc'] || user).forEach((key) => {
+    Object.keys(userData).forEach((key) => {
       if (key === '__v') return;
 
-      if (key === '_id') coreUser.id = user['_id'];
-      else coreUser[key] = user[key];
+      if (key === '_id') coreUser.id = userData['_id'];
+      else coreUser[key] = userData[key];
     });
-
+    
     return coreUser;
   }
 }
