@@ -1,5 +1,6 @@
 import { Prop } from '@nestjs/mongoose';
 import { UserInterface } from '../dto/user.dto';
+import { MongooseBulkWriteResult } from 'mongoose';
 
 export const RequiredProps = (options: Partial<any> = {}) => {
   return Prop({ required: true, ...options });
@@ -19,3 +20,5 @@ export const loginUserField: (keyof UserInterface)[] = [
   'lastName',
   'authType',
 ];
+
+export const isBulkUpsertSuccessful = (size: number, result: MongooseBulkWriteResult) => size === result.matchedCount + result.upsertedCount;

@@ -80,7 +80,7 @@ export class UserService {
         await this.userRepository.updateUser(user!);
       }
 
-      const token = jwt.sign({ email: user!.email }, Constant.JWT.secret, {
+      const token = jwt.sign({ email: user!.email, id: user?.id }, Constant.JWT.secret, {
         expiresIn: Constant.JWT.expireIn,
       });
 
@@ -103,7 +103,7 @@ export class UserService {
 
       const userEmail = decoded['email'];
 
-      const newToken = jwt.sign({ email: userEmail}, Constant.JWT.secret, {
+      const newToken = jwt.sign({ email: userEmail, id:decoded['id']}, Constant.JWT.secret, {
         expiresIn: Constant.JWT.expireIn,
       });
 

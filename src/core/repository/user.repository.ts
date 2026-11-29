@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { User, UserInterface } from '../dto/user.dto';
 import { UserDocument } from '../schemas/user.schema';
 import { InjectModel } from '@nestjs/mongoose';
@@ -18,22 +18,37 @@ export class UserRepository {
     return this.convertToCoreUser(createUser);
   }
 
+  async updateLastLogin(userId: string | Types.ObjectId, lastLogin: Date): Promise<boolean> {
+    try {
+      const result = await this.userModel.updateOne(
+        { _id: userId },
+        { $set: { lastLogin } },
+      );
+
+      return result.matchedCount > 0;
+    } catch (error) {
+      Logger.error(`update last login failed: ${error.message}`, error.stack, UserRepository.name);
+
+      return false;
+    }
+  }
+
+  // Profile fields only. Records are saved through UserRecordRepository.
   async updateUser(user: UserInterface): Promise<boolean> {
     try {
-      const updateDetails = await this.userModel.updateOne(
-        { email: user.email },
+      const result = await this.userModel.updateOne(
+        { _id: user.id },
         {
           $set: {
             lastLogin: user.lastLogin,
             lastUpdatedTime: user.lastUpdatedTime,
-            recodes: user.recodes
           },
         },
       );
 
-      return updateDetails.modifiedCount > 0;
+      return result.matchedCount > 0;
     } catch (error) {
-      Logger.error('update user error', error.message);
+      Logger.error(`update user failed: ${error.message}`, error.stack, UserRepository.name);
 
       return false;
     }
@@ -43,10 +58,16 @@ export class UserRepository {
     return await this.getUser({ email });
   }
 
-  async getUser(data: Partial<UserInterface>): Promise<UserInterface | null> {
-    const users = await this.userModel.findOne(data);
+  async getUserById(id: string | Types.ObjectId): Promise<UserInterface | null> {
+    const user = await this.userModel.findById(id);
 
-    return this.convertToCoreUser(users);
+    return this.convertToCoreUser(user);
+  }
+
+  async getUser(data: Partial<UserInterface>): Promise<UserInterface | null> {
+    const user = await this.userModel.findOne(data);
+
+    return this.convertToCoreUser(user);
   }
 
   async getAdminDetails() {

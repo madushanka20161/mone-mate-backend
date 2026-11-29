@@ -19,7 +19,7 @@ export class AuthenticationMiddleware implements NestMiddleware {
         throw new GeneralExeption(`Authentication fail - ${error.message}`);
       }
 
-      req.authUser = user;
+      req.authUser = {email: user.email, id: user.id.toString()};
 
       next();
     });

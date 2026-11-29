@@ -1,3 +1,5 @@
+import { ObjectId } from "mongoose";
+
 export interface CoreRequest extends Request {
-  authUser: {email: string};
+  authUser: {email: string,id: string};
 }
