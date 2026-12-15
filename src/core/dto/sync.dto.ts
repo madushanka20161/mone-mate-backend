@@ -54,10 +54,13 @@ export interface AccountTransferInterface {
 }
 
 export interface SyncPushResult {
-  accounts: RecordResult[];
-  categories: RecordResult[];
-  transactions: RecordResult[];
-  accountTransactions: RecordResult[];
+  statusCode: number;
+  data: {
+    accounts: RecordResult[];
+    categories: RecordResult[];
+    transactions: RecordResult[];
+    accountTransactions: RecordResult[];
+  }
 }
 
 export interface SyncPullResult {

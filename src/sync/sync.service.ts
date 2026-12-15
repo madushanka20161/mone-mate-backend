@@ -1,5 +1,5 @@
 // src/core/service/sync.service.ts
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { Types } from 'mongoose';
 import {
   AccountInterface,
@@ -135,15 +135,18 @@ export class SyncService {
     const toResult = (checks: ReturnType<typeof this.checkRecord<any>>[]): RecordResult[] =>
       checks.map((c) =>
         c.ok
-          ? { id: c.item._id, success: true }
+          ? { id: c.item.id, success: true }
           : { id: c.id, success: false, reason: c.reason },
       );
 
     return {
-      accounts: toResult(accountCheck),
-      categories: toResult(categoryCheck),
-      transactions: toResult(transactionCheck),
-      accountTransactions: toResult(transferCheck),
+      statusCode: HttpStatus.OK,
+      data: {
+        accounts: toResult(accountCheck),
+        categories: toResult(categoryCheck),
+        transactions: toResult(transactionCheck),
+        accountTransactions: toResult(transferCheck),
+      }
     };
 
     // // Validate everything before writing, so one bad record saves nothing.
